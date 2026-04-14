@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi amada Brianna ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Indie+Flower&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-bg: #ffe5ec;
+            --book-red: #ff4d6d;
+            --text-color: #4a4a4a;
+            --tape-color: rgba(255, 255, 255, 0.6);
+            --paper-color: #fffcf2;
+        }
+
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle, #ffb3c1, #ffc2d1, #ffe5ec);
+            font-family: 'Indie Flower', cursive; overflow: hidden;
+            perspective: 2500px; /* Profundidad 3D */
+        }
+
+        /* --- LOGIN --- */
+        #login-screen {
+            position: fixed; background: white; padding: 40px;
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center; z-index: 5000; border: 4px solid var(--book-red);
+        }
+        #login-screen input { padding: 10px; border: 2px solid #ffccd5; border-radius: 10px; margin: 10px 0; text-align: center; }
+        .btn-entrar { background: var(--book-red); color: white; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+
+        /* --- CONTENEDOR DEL LIBRO --- */
+        #book { 
+            width: 380px; height: 580px; 
+            position: relative; 
+            display: none; 
+            transform-style: preserve-3d;
+            transition: transform 1s ease;
+            z-index: 100;
+        }
+        
+        /* Centrar el libro al abrirse */
+        #book.opened { transform: translateX(190px); }
+
+        /* --- ESTRUCTURA DE HOJA (FRENTE Y DORSO) --- */
+        .page {
+            width: 100%; height: 100%; 
+            position: absolute; top: 0; left: 0;
+            transform-style: preserve-3d; /* Importante para hijos 3D */
+            transform-origin: left; /* Gira desde el lomo */
+            transition: transform 1.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+            z-index: 1;
+            cursor: pointer;
+            backface-visibility: hidden; /* Oculta el reverso por defecto */
+        }
+
+        /* Lomo/espiral (común para todas las hojas) */
+        .page::before {
+            content: ''; position: absolute; left: 0; top: 0; width: 25px; height: 100%;
+            background: repeating-linear-gradient(transparent, transparent 18px, #ccc 18px, #ccc 22px);
+            border-right: 2px solid #bbb;
+            z-index: 10;
+            transform: translateZ(1px); /* Asegura que esté sobre el papel */
+        }
+
+        /* Animación de giro */
+        .flipped { 
+            transform: rotateY(-180deg); 
+        }
+
+        /* --- CARAS DE LA HOJA --- */
+        .front, .back {
+            width: 100%; height: 100%;
+            position: absolute; top: 0; left: 0;
+            display: flex; flex-direction: column; padding: 25px 25px 25px 40px; /* Más padding a la izquierda por el lomo */
+            box-sizing: border-box;
+            border-radius: 0 15px 15px 0; 
+            box-shadow: inset 3px 0 10px rgba(0,0,0,0.1), 5px 5px 15px rgba(0,0,0,0.2);
+            border: 1px solid #ddd;
+            backface-visibility: hidden; /* Crucial para el efecto libro */
+        }
+
+        /* Cara frontal (derecha) */
+        .front {
+            background: var(--paper-color);
+            z-index: 2;
+        }
+
+        /* Cara trasera (izquierda al girar) */
+        .back {
+            background: var(--paper-color);
+            transform: rotateY(180deg); /* Volteada inicialmente */
+            z-index: 1;
+            border-radius: 15px 0 0 15px; /* Bordes invertidos */
+            padding: 25px 40px 25px 25px; /* Padding invertido */
+            border-left: 1px solid #ddd;
+            border-right: none;
+        }
+
+        /* --- ESTILOS ESPECÍFICOS --- */
+        
+        /* Portada (Hoja 0 - Frente) */
+        #p0 .front { background: var(--book-red); color: white; border: 5px solid white; justify-content: center; align-items: center; text-align: center; }
+        #p0 .front h1 { font-family: 'Dancing Script', cursive; font-size: 3rem; margin: 10px 0; }
+        .photo-cover { width: 220px; height: 220px; background: white; border: 8px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border-radius: 50%; overflow: hidden; margin: 20px 0; background-size: cover; background-position: center; }
+
+        /* Dorso de Portada (Hoja 0 - Atrás) y dorsos vacíos */
+        #p0 .back, .back { background: var(--book-red); border: 5px solid white; box-sizing: border-box; }
+
+        /* Contenido Interior (Frentes) */
+        .photo-container { position: relative; width: 100%; height: 240px; background: #eee; border: 8px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); margin-bottom: 15px; transform: rotate(1deg); }
+        .photo-container::after { content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); width: 80px; height: 30px; background: var(--tape-color); z-index: 2; }
+        .img-slot { width: 100%; height: 100%; background-size: cover; background-position: center; }
+        .love-text { font-size: 1rem; line-height: 1.4; color: var(--text-color); text-align: center; font-weight: bold; overflow: hidden; }
+
+        /* Contraportada Final (Fija en el fondo) */
+        #final-page {
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            background: white; border-radius: 0 15px 15px 0;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; box-sizing: border-box;
+            border: 1px solid #ddd; z-index: 0; box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Botones */
+        .btn-yes { background: #4caf50; color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-family: 'Indie Flower'; font-weight: bold; }
+        .btn-no { background: #f44336; color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-family: 'Indie Flower'; font-weight: bold; }
+        
+        .heart { position: absolute; color: #ff85a1; font-size: 20px; pointer-events: none; animation: fall linear infinite; z-index: 2000; }
+        @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <audio id="musica" loop>
+        <source src="audio/amor.mpeg" type="audio/mpeg">
+    </audio>
+
+    <div id="login-screen">
+        <h2 style="color: var(--book-red); font-family: 'Dancing Script'; font-size: 2.5rem;">Para: Brianna ❤️</h2>
+        <input type="password" id="pass" placeholder="Contraseña">
+        <br>
+        <button class="btn-entrar" onclick="iniciar()">Abrir mi corazón</button>
+    </div>
+
+    <div id="book">
+        
+        <div class="page" id="p0" onclick="flip(0)" style="z-index: 100;">
+            <div class="front">
+                <h1>Brianna</h1>
+                <div class="photo-cover" style="background-image: url('fotos/1.jpeg');"></div>
+                <p style="font-size: 1.4rem;">Nuestra Historia de Amor</p>
+                <p><small>Toca para abrir 📖</small></p>
+            </div>
+            <div class="back">
+                </div>
+        </div>
+
+        <div id="dynamic-pages"></div>
+
+        <div id="final-page">
+            <h2 style="color: var(--book-red); text-align: center; font-family: 'Dancing Script'; font-size: 2.5rem;">Brianna...</h2>
+            <p class="love-text" style="font-size: 1.4rem; color: var(--text-color);">Después de todo nuestro tiempo juntos... <br> <b>¿Quieres estar conmigo para siempre?</b></p>
+            <div style="display: flex; gap: 15px; margin-top: 20px; justify-content: center;">
+                <button class="btn-yes" onclick="respond('yes')">¡SÍ! ❤️</button>
+                <button class="btn-no" onclick="respond('no')">No... 💔</button>
+            </div>
+            <div id="final-response" style="margin-top: 20px; text-align: center; color: var(--book-red); font-weight: bold;"></div>
+        </div>
+    </div>
+
+    <script>
+        const loveMessages = [
+            "Desde el primer momento en que te vi, supe que mi vida no volvería a ser la misma. Hay algo en tu forma de ser que me cautivó por completo y me hizo creer de nuevo en el amor.",
+            "Amo cada pequeño detalle de ti, Brianna. Desde cómo sonríes cuando estás nerviosa hasta la forma única en que iluminas cualquier habitación en la que entras con tu sola presencia.",
+            "Gracias por ser mi lugar seguro. En este mundo tan loco y caótico, estar a tu lado es lo único que me devuelve la paz absoluta y me hace sentir que todo estará bien.",
+            "Nuestra historia es, sin duda, mi libro favorito. Cada día que pasamos juntos es un capítulo nuevo lleno de risas, aprendizajes, aventuras y un amor que no para de crecer.",
+            "Eres la mujer más increíble que he tenido la fortuna de conocer. Tu fuerza, tu bondad y tu inteligencia me inspiran a ser una mejor versión de mí mismo cada nuevo día.",
+            "Contigo todo es mucho más bonito. Incluso los días más grises y aburridos se vuelven brillantes y especiales cuando recibo un mensaje tuyo o tengo la suerte de escuchar tu risa.",
+            "Eres mi hogar, Brianna. No importa en qué parte del mundo estemos, si estoy contigo, siento que estoy exactamente en el lugar al que pertenezco y donde quiero quedarme siempre.",
+            "No puedo imaginar un futuro en el que tú no estés a mi lado. Todos mis planes, mis sueños más grandes y mis metas más locas te incluyen de una forma u otra, siempre tú.",
+            "Gracias por elegirme cada día. Sé que no soy perfecto, pero te prometo que mi mayor esfuerzo será siempre amarte con todas mis fuerzas y cuidarte como el tesoro más valioso que eres.",
+            "Eres mi sueño hecho realidad. A veces tengo que pellizcarme para asegurarme de que esto no es una fantasía y que realmente tengo la suerte de tener a alguien tan maravillosa como tú.",
+            "Amo nuestras locuras, nuestras charlas profundas hasta la madrugada y hasta nuestros silencios cómodos. Todo lo que comparto contigo tiene un significado especial y único.",
+            "Eres el gran amor de mi vida. No es solo una frase romántica, es una verdad que siento vibrar en mi pecho cada vez que te miro y me doy cuenta de lo mucho que te amo.",
+            "Cada día que pasa te amo un poco más que ayer, pero siempre mucho menos de lo que te amaré mañana. Mi amor por ti es un viaje infinito que apenas está comenzando.",
+            "Prometo estar ahí para ti siempre, en las victorias para celebrar y en las derrotas para sostenerte. Seré tu apoyo incondicional y tu fan número uno en cada paso que des.",
+            "Eres mi sol en los días nublados. Tienes ese poder mágico de hacerme olvidar cualquier preocupación o problema con solo un abrazo tuyo que me reinicia el alma por completo.",
+            "Nadie en este mundo se compara contigo. Eres auténtica, especial y sencillamente perfecta para mí. Me siento el hombre más afortunado del universo por haber ganado tu corazón.",
+            "Eres mi presente y quiero que seas mi futuro eterno. Sueño con envejecer a tu lado, seguir contando nuestras historias y nunca soltar tu mano sin importar el paso del tiempo.",
+            "Gracias por existir y por haberte cruzado en mi camino. Eres la pieza que le faltaba a mi vida para que todo tuviera sentido y el rompecabezas de mi felicidad estuviera completo.",
+            "Amo la forma en que me miras, porque en tus ojos puedo ver el reflejo de un amor puro, sincero y honesto. Nunca dejes de mirarme así, porque en tu mirada encuentro mi paz.",
+            "Brianna, eres y siempre serás la dueña de cada uno de mis pensamientos. Este libro es solo un pequeño detalle comparado con todo lo que mi corazón siente por ti cada segundo."
+        ];
+
+        const pagesContainer = document.getElementById('dynamic-pages');
+        
+        loveMessages.forEach((msg, index) => {
+            const hojaId = index + 1;
+            const hoja = document.createElement('div');
+            hoja.className = 'page';
+            hoja.id = `p${hojaId}`;
+            hoja.style.zIndex = 95 - index; // Apilado inicial (portada arriba)
+            hoja.onclick = () => flip(hojaId);
+            
+            // Usamos fotos desde la 2.jpg
+            const fotoNum = hojaId + 1; 
+
+            hoja.innerHTML = `
+                <div class="front">
+                    <div class="photo-container">
+                        <div class="img-slot" style="background-image: url('fotos/${fotoNum}.jpg');"></div>
+                    </div>
+                    <p class="love-text">${msg}</p>
+                    <div style="position:absolute; bottom:15px; right:20px; font-size:0.8rem; color:#ccc;">pág. ${hojaId}</div>
+                </div>
+                <div class="back">
+                    </div>
+            `;
+            pagesContainer.appendChild(hoja);
+        });
+
+        function flip(id) {
+            const book = document.getElementById('book');
+            const el = document.getElementById('p' + id);
+            
+            if (id === 0) book.classList.add('opened'); // Desplaza el libro al abrir portada
+            
+            el.classList.toggle('flipped');
+            
+            // Ajuste estricto de capas al girar
+            setTimeout(() => {
+                if (el.classList.contains('flipped')) {
+                    el.style.zIndex = 100 + id; // Sube al estar abierta a la izquierda
+                } else {
+                    el.style.zIndex = 95 - id; // Baja al cerrarse a la derecha
+                }
+            }, 600);
+        }
+
+        function iniciar() {
+            const pass = document.getElementById('pass').value;
+            if(pass.toLowerCase() === 'pene' || pass === 'teamojhamir') {
+                document.getElementById('musica').play().catch(e => console.log("Audio error"));
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('book').style.display = 'block';
+                createHearts();
+            } else { alert("Contraseña incorrecta, amor."); }
+        }
+
+        function respond(option) {
+            const respDiv = document.getElementById('final-response');
+            if(option === 'yes') {
+                respDiv.innerHTML = "✨ Yo también quiero vivir una vida contigo. ¡Te amo muchísimo! ✨";
+                for(let i=0; i<3; i++) createHearts();
+            } else {
+                respDiv.innerHTML = "Uy, ¿cuál es esa? ¡Esforzándome tanto para que me digas que no! Muy mal... te diera sida en el culo💔";
+            }
+        }
+
+        function createHearts() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.innerHTML = '❤️';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 5000);
+                }, i * 150);
+            }
+        }
+    </script>
+</body>
+</html>
